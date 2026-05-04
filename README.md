@@ -1,7 +1,6 @@
-# AlayaCare Threat Intelligence Agent
+#Threat Intelligence Agent
 
-A purpose-built threat-intel agent that monitors security threats relevant to
-AlayaCare's specific context — B2B SaaS, AWS-hosted, healthcare/PHI data,
+A purpose-built threat-intel agent that monitors security threats relevant to specific context — B2B SaaS, AWS-hosted, healthcare/PHI data,
 SOC 2 / HITRUST compliance — and produces a daily analyst briefing.
 
 **Built as part of an internship application for the Security Analyst Intern role.**
