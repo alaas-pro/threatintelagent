@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlayaCare // Threat Intelligence Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e0c;
+    --bg-elev: #11161334;
+    --ink: #e6f0ea;
+    --ink-dim: #8a9b91;
+    --rule: #1d2722;
+    --accent: #c4f161;
+    --crit: #ff5c5c;
+    --high: #ffa552;
+    --med: #ffd966;
+    --low: #7fb3a0;
+    --info: #6f7d77;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(196, 241, 97, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(196, 241, 97, 0.04) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 32px 96px;
+  }
+
+  /* ----- HEADER ----- */
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+  }
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .brand em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .tagline {
+    color: var(--ink-dim);
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .meta {
+    text-align: right;
+    color: var(--ink-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .meta strong {
+    color: var(--ink);
+    display: block;
+    font-size: 13px;
+    margin-top: 4px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* ----- STAT STRIP ----- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+  .stat {
+    background: var(--bg);
+    padding: 20px 16px;
+  }
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-dim);
+    margin-top: 6px;
+  }
+  .stat.crit .stat-num { color: var(--crit); }
+  .stat.high .stat-num { color: var(--high); }
+  .stat.med  .stat-num { color: var(--med); }
+
+  /* ----- SECTION HEADERS ----- */
+  .section-h {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin: 56px 0 20px;
+  }
+  .section-h h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .section-h .rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .section-h .count {
+    color: var(--ink-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ----- FINDING CARDS ----- */
+  .finding {
+    border: 1px solid var(--rule);
+    margin-bottom: 16px;
+    background: var(--bg-elev);
+    transition: border-color 0.2s;
+  }
+  .finding:hover { border-color: #2a3933; }
+
+  .finding-head {
+    display: grid;
+    grid-template-columns: 100px 64px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    user-select: none;
+  }
+  .severity-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 4px 8px;
+    text-align: center;
+    border: 1px solid currentColor;
+  }
+  .sev-CRITICAL { color: var(--crit); }
+  .sev-HIGH     { color: var(--high); }
+  .sev-MEDIUM   { color: var(--med); }
+  .sev-LOW      { color: var(--low); }
+  .sev-INFO     { color: var(--info); }
+
+  .relevance {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--accent);
+  }
+  .relevance .pct { color: var(--ink-dim); font-size: 11px; font-weight: 400; }
+
+  .finding-title {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .source-pill {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    border: 1px solid var(--rule);
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .toggle {
+    color: var(--ink-dim);
+    font-size: 14px;
+    transition: transform 0.2s;
+  }
+  .finding.open .toggle { transform: rotate(90deg); }
+
+  .finding-body {
+    display: none;
+    padding: 20px 20px 24px;
+  }
+  .finding.open .finding-body { display: block; }
+
+  .body-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 8px;
+  }
+  @media (max-width: 720px) {
+    .body-grid { grid-template-columns: 1fr; }
+    .finding-head { grid-template-columns: 80px 1fr auto; }
+    .relevance { display: none; }
+  }
+  .field-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+  .field-val {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .field-val.summary { color: var(--ink-dim); }
+
+  .why {
+    background: rgba(196, 241, 97, 0.05);
+    border-left: 2px solid var(--accent);
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    background: var(--rule);
+    color: var(--ink);
+  }
+
+  .actions-bar {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .source-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+    border-bottom: 1px solid transparent;
+  }
+  .source-link:hover { border-bottom-color: var(--accent); }
+
+  /* ----- CONTROLS ----- */
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .filter {
+    background: transparent;
+    color: var(--ink-dim);
+    border: 1px solid var(--rule);
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter:hover { color: var(--ink); }
+  .filter.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--ink-dim);
+  }
+
+  /* ----- LOAD ERROR ----- */
+  .err {
+    border: 1px solid var(--crit);
+    color: var(--crit);
+    padding: 24px;
+    margin: 48px 0;
+    background: rgba(255, 92, 92, 0.05);
+  }
+  .err code {
+    display: block;
+    margin-top: 12px;
+    color: var(--ink);
+    background: var(--bg-elev);
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-size: 11px;
+    color: var(--ink-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1 class="brand">Threat<em>Intel</em></h1>
+      <div class="tagline">A purpose-built intelligence agent for AlayaCare's security posture.</div>
+    </div>
+    <div class="meta">
+      Briefing generated
+      <strong id="generated-at">—</strong>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls" id="filters">
+    <button class="filter active" data-filter="all">All</button>
+    <button class="filter" data-filter="CRITICAL">Critical</button>
+    <button class="filter" data-filter="HIGH">High</button>
+    <button class="filter" data-filter="MEDIUM">Medium</button>
+    <button class="filter" data-filter="LOW">Low</button>
+    <button class="filter" data-filter="INFO">Info</button>
+  </div>
+
+  <div id="content"></div>
+
+  <footer>
+    <span>AlayaCare Threat Intelligence Agent · Demo build</span>
+    <span>Sources: CISA KEV · NVD · HIPAA Journal · DNS</span>
+  </footer>
+
+</div>
+
+<script>
+const SEV_ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => (
+    { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]
+  ));
+}
+
+function renderStats(data) {
+  const findings = data.findings || [];
+  const byHigh = findings.filter(f => f.severity === "HIGH").length;
+  const byCrit = findings.filter(f => f.severity === "CRITICAL").length;
+  const byMed  = findings.filter(f => f.severity === "MEDIUM").length;
+  const sources = new Set(findings.map(f => f.source)).size;
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat">
+      <div class="stat-num">${data.total_collected ?? findings.length}</div>
+      <div class="stat-label">Items Collected</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">${findings.length}</div>
+      <div class="stat-label">After Analysis</div>
+    </div>
+    <div class="stat crit">
+      <div class="stat-num">${byCrit}</div>
+      <div class="stat-label">Critical</div>
+    </div>
+    <div class="stat high">
+      <div class="stat-num">${byHigh}</div>
+      <div class="stat-label">High</div>
+    </div>
+    <div class="stat med">
+      <div class="stat-num">${byMed}</div>
+      <div class="stat-label">Medium</div>
+    </div>
+  `;
+  document.getElementById("generated-at").textContent =
+    new Date(data.generated_at).toLocaleString();
+}
+
+function renderFinding(f, idx) {
+  const tags = (f.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+  return `
+    <div class="finding" data-sev="${f.severity}">
+      <div class="finding-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="severity-tag sev-${f.severity}">${f.severity}</div>
+        <div class="source-pill">${escapeHtml(f.source)}</div>
+        <div class="finding-title">${escapeHtml(f.title)}</div>
+        <div class="relevance">${f.relevance_score}<span class="pct">/100</span></div>
+      </div>
+      <div class="finding-body">
+        <div class="why">${escapeHtml(f.why_it_matters || "(no analyst note)")}</div>
+        <div class="body-grid">
+          <div>
+            <div class="field-label">Summary</div>
+            <div class="field-val summary">${escapeHtml(f.summary)}</div>
+          </div>
+          <div>
+            <div class="field-label">Recommended Action</div>
+            <div class="field-val">${escapeHtml(f.recommended_action || "—")}</div>
+            <div class="field-label" style="margin-top:16px">Raw Severity</div>
+            <div class="field-val">${escapeHtml(f.raw_severity || "—")}</div>
+          </div>
+        </div>
+        <div class="tags">${tags}</div>
+        <div class="actions-bar">
+          <a class="source-link" href="${escapeHtml(f.url)}" target="_blank" rel="noopener">View source →</a>
+          <span class="field-val" style="color:var(--ink-dim);font-size:11px">
+            Published ${escapeHtml(f.published || "—")}
+          </span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderFindings(findings, filter) {
+  const container = document.getElementById("content");
+  let list = findings.slice();
+  if (filter && filter !== "all") {
+    list = list.filter(f => f.severity === filter);
+  }
+  list.sort((a, b) => {
+    const sa = SEV_ORDER[a.severity] ?? 99;
+    const sb = SEV_ORDER[b.severity] ?? 99;
+    if (sa !== sb) return sa - sb;
+    return (b.relevance_score || 0) - (a.relevance_score || 0);
+  });
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="empty">No findings at this severity level.</div>`;
+    return;
+  }
+
+  // Group by severity for visual rhythm
+  const groups = {};
+  for (const f of list) {
+    (groups[f.severity] = groups[f.severity] || []).push(f);
+  }
+
+  let html = "";
+  for (const sev of ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]) {
+    const g = groups[sev];
+    if (!g || g.length === 0) continue;
+    html += `
+      <div class="section-h">
+        <h2>${sev[0] + sev.slice(1).toLowerCase()}</h2>
+        <div class="rule"></div>
+        <div class="count">${g.length} ${g.length === 1 ? "item" : "items"}</div>
+      </div>
+    `;
+    html += g.map(renderFinding).join("");
+  }
+  container.innerHTML = html;
+}
+
+let DATA = null;
+
+async function load() {
+  try {
+    const res = await fetch("findings.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    DATA = await res.json();
+    renderStats(DATA);
+    renderFindings(DATA.findings || [], "all");
+  } catch (e) {
+    document.getElementById("content").innerHTML = `
+      <div class="err">
+        <strong>Could not load findings.json.</strong>
+        Run the agent first to generate it:
+        <code>$ export ANTHROPIC_API_KEY=sk-ant-...
+$ python agent.py
+$ open dashboard.html</code>
+        <div style="margin-top:12px;color:var(--ink-dim);font-size:11px">Detail: ${escapeHtml(e.message)}</div>
+      </div>
+    `;
+  }
+}
+
+document.getElementById("filters").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("filter")) return;
+  document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  if (DATA) renderFindings(DATA.findings || [], e.target.dataset.filter);
+});
+
+load();
+</script>
+</body>
+</html>
